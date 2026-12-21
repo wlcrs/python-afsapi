@@ -13,6 +13,16 @@ class FSNotImplementedError(FSApiError):
     """Exception raised when an API operation is not implemented."""
 
 
+class FSRendererError(FSApiError):
+    """Exception raised when the UPnP renderer answers with a SOAP fault."""
+
+    def __init__(self, message: str, *, code: str, description: str) -> None:
+        """Keep the UPnP error code and description next to the message."""
+        super().__init__(message)
+        self.code = code
+        self.description = description
+
+
 class FSConnectionError(FSApiError):
     """Exception raised when connection to the device fails."""
 

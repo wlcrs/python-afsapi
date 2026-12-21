@@ -31,6 +31,7 @@ responses from the development radio.
 - Cassettes are stored under `tests/cassettes/`.
 - Device tests replay cassettes by default (`pytest` runs them with no live device access).
 - Live/recording runs require both `AFSAPI_DEVICE_IP` and `AFSAPI_DEVICE_PIN`.
+- `test_play_url_roundtrip` makes a few seconds of a radio stream audible on the device.
 
 Set device IP + PIN and record fresh cassettes:
 
@@ -114,4 +115,36 @@ async def test():
 loop = asyncio.new_event_loop()
 loop.run_until_complete(test())
 
+```
+
+Playing a URL through the UPnP renderer
+---------------------------------------
+
+Next to the FSAPI the radios run a UPnP renderer, on port 8080 for the devices
+this was tested with (a Kenwood CR-ST100S; the behaviour below was observed
+there and may differ on other models). `play_url()` sends a plain
+`SetAVTransportURI` with empty metadata to
+`http://<host>:8080/AVTransport/control` (the host is taken from the webfsapi
+endpoint) and, only after it succeeded, `Play`; `stop_url()` sends `Stop`. The
+renderer wakes the radio itself, so no power command is needed. Both calls go
+through the client's HTTP session and throttler; `port` and `control_path` are
+keyword arguments with the defaults above.
+
+- `url` should be a plain **http** URL: the tested device answers https and
+  DIDL metadata with UPnP error 716 (`SetAVTransportURI`).
+- While the stream plays, the device reports the URL as its play name
+  (`get_play_name()`), cut at 64 characters, and shows it on its display.
+- A SOAP fault raises `FSRendererError`, a subclass of `FSApiError` whose
+  `code` and `description` are the UPnP error code and description. Other
+  HTTP errors raise `FSApiError`; connection problems and timeouts raise
+  `FSConnectionError`. `Play` is only sent after `SetAVTransportURI`
+  succeeded, so a refused URI does not restart the previous stream.
+- The FSAPI transport cannot pause or stop renderer playback and the tested
+  device refuses UPnP `Pause` (error 701): there is no pause, `stop_url()`
+  ends the stream.
+
+```python
+await afsapi.play_url("http://example.com/stream.mp3")
+# ...
+await afsapi.stop_url()
 ```

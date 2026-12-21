@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import typing as t
+from urllib.parse import urlsplit
 
 import aiohttp
 from defusedxml import ElementTree
@@ -16,6 +17,7 @@ from afsapi.exceptions import (
     FSApiError,
     FSConnectionError,
     FSNodeBlockedError,
+    FSRendererError,
     InvalidPinError,
     InvalidSessionError,
     OutOfRangeError,
@@ -36,6 +38,14 @@ from afsapi.nodes import (
     Nodes,
     PresetsListItem,
     ValidModesListItem,
+)
+from afsapi.renderer import (
+    FAULT_HINTS,
+    RENDERER_PATH,
+    RENDERER_PORT,
+    build_action_body,
+    build_action_headers,
+    parse_soap_fault,
 )
 from afsapi.response import (
     FSAPIStatus,
@@ -357,6 +367,58 @@ class AFSAPI:
         return doc
 
     # Helper methods
+
+    def _renderer_url(self, port: int, control_path: str) -> str:
+        """Return the control URL of the renderer on the device's host."""
+        host = urlsplit(self.webfsapi_endpoint).hostname
+        if host is None:
+            msg = f"Could not read the host from webfsapi endpoint {self.webfsapi_endpoint}"
+            raise FSApiError(msg)
+        if ":" in host:
+            host = f"[{host}]"
+        return f"http://{host}:{port}/{control_path.lstrip('/')}"
+
+    async def _renderer_action(
+        self,
+        action: str,
+        arguments: dict[str, str],
+        *,
+        port: int,
+        control_path: str,
+    ) -> None:
+        """Send one AVTransport action to the renderer and map its errors."""
+        url = self._renderer_url(port, control_path)
+        client = await self._get_http_session()
+        try:
+            async with self.__throttler.throttle(TIME_AFTER_SET_CALLS_IN_SECONDS):
+                result = await client.post(
+                    url,
+                    data=build_action_body(action, arguments).encode(),
+                    headers=build_action_headers(action),
+                )
+            LOGGER.debug("Called renderer action %s on %s: %s", action, url, result.status)
+            body = await result.text(encoding="utf-8", errors="replace")
+        except (aiohttp.ServerTimeoutError, asyncio.TimeoutError, TimeoutError) as err:  # pylint: disable=bad-except-order
+            msg = f"{url} did not respond within {self.timeout} seconds"
+            raise FSConnectionError(msg) from err
+        except aiohttp.ClientConnectionError as err:
+            msg = f"Could not connect to {url}"
+            raise FSConnectionError(msg) from err
+        except aiohttp.ClientError as err:
+            msg = f"Request {action} to {url} failed: {err}"
+            raise FSConnectionError(msg) from err
+
+        if (fault := parse_soap_fault(body)) is not None:
+            code, description = fault
+            msg = f"{action} failed with UPnP error {code}: {description}"
+            if hint := FAULT_HINTS.get((action, code)):
+                msg = f"{msg} ({hint})"
+            raise FSRendererError(msg, code=code, description=description)
+        try:
+            result.raise_for_status()
+        except aiohttp.ClientResponseError as err:
+            msg = f"Unexpected HTTP response {err.status} from {action}"
+            raise FSApiError(msg) from err
 
     # Handlers
 
@@ -806,6 +868,71 @@ class AFSAPI:
     async def rewind(self) -> bool | None:
         """Previous media."""
         return await self.play_control(PlayControl.PREV)
+
+    # UPnP renderer (port 8080)
+
+    async def play_url(
+        self,
+        url: str,
+        *,
+        port: int = RENDERER_PORT,
+        control_path: str = RENDERER_PATH,
+    ) -> None:
+        """Play a URL through the device's UPnP renderer.
+
+        Sends `SetAVTransportURI` with empty metadata and, only after it
+        succeeded, `Play` to `http://<host>:<port><control_path>`, where the host is
+        taken from the webfsapi endpoint. The renderer wakes the radio
+        itself, so no power command is sent. The devices refuse https URLs
+        (UPnP error 716) and DIDL metadata; `url` must be a plain http URL.
+
+        Args:
+            url: The http URL to play.
+            port: The renderer port of the device.
+            control_path: The control URL path of the renderer.
+
+        Raises:
+            FSRendererError: If the renderer answers with a SOAP fault.
+            FSApiError: If the renderer answers with an unexpected HTTP response.
+            FSConnectionError: If the renderer cannot be reached.
+
+        """
+        await self._renderer_action(
+            "SetAVTransportURI",
+            {"InstanceID": "0", "CurrentURI": url, "CurrentURIMetaData": ""},
+            port=port,
+            control_path=control_path,
+        )
+        await self._renderer_action(
+            "Play",
+            {"InstanceID": "0", "Speed": "1"},
+            port=port,
+            control_path=control_path,
+        )
+
+    async def stop_url(
+        self,
+        *,
+        port: int = RENDERER_PORT,
+        control_path: str = RENDERER_PATH,
+    ) -> None:
+        """Stop renderer playback with the UPnP `Stop` action.
+
+        The FSAPI transport can neither pause nor stop renderer playback on
+        the devices, and they refuse UPnP `Pause` (error 701), so this is the
+        only way to end a stream started with :meth:`play_url`.
+
+        Args:
+            port: The renderer port of the device.
+            control_path: The control URL path of the renderer.
+
+        Raises:
+            FSRendererError: If the renderer answers with a SOAP fault.
+            FSApiError: If the renderer answers with an unexpected HTTP response.
+            FSConnectionError: If the renderer cannot be reached.
+
+        """
+        await self._renderer_action("Stop", {"InstanceID": "0"}, port=port, control_path=control_path)
 
     async def get_equalisers(self) -> list[Equaliser]:
         """Get the equaliser modes supported by this device."""
