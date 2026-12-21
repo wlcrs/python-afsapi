@@ -1,0 +1,442 @@
+interactions:
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/GET/netRemote.sys.power?pin=PIN
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        <value><u8>0</u8></value>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '82'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/GET/netRemote.sys.mode?pin=PIN
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        <value><u32>0</u32></value>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '84'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/LIST_GET_NEXT/netRemote.sys.caps.validModes/-1?maxItems=50&pin=PIN
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        <item key="0">
+
+        <field name="id"><c8_array>AIRABLE_RADIO</c8_array></field>
+
+        <field name="selectable"><u8>1</u8></field>
+
+        <field name="label"><c8_array>Internetradio</c8_array></field>
+
+        <field name="streamable"><u8>0</u8></field>
+
+        <field name="modetype"><u8>0</u8></field>
+
+
+        </item>
+
+        <item key="1">
+
+        <field name="id"><c8_array>AIRABLE_PODCASTS</c8_array></field>
+
+        <field name="selectable"><u8>1</u8></field>
+
+        <field name="label"><c8_array>Podcasts</c8_array></field>
+
+        <field name="streamable"><u8>0</u8></field>
+
+        <field name="modetype"><u8>0</u8></field>
+
+
+        </item>
+
+        <item key="2">
+
+        <field name="id"><c8_array>Spotify</c8_array></field>
+
+        <field name="selectable"><u8>1</u8></field>
+
+        <field name="label"><c8_array>Spotify</c8_array></field>
+
+        <field name="streamable"><u8>0</u8></field>
+
+        <field name="modetype"><u8>0</u8></field>
+
+
+        </item>
+
+        <item key="3">
+
+        <field name="id"><c8_array>MP</c8_array></field>
+
+        <field name="selectable"><u8>1</u8></field>
+
+        <field name="label"><c8_array>Musikabspieler</c8_array></field>
+
+        <field name="streamable"><u8>0</u8></field>
+
+        <field name="modetype"><u8>0</u8></field>
+
+
+        </item>
+
+        <item key="4">
+
+        <field name="id"><c8_array>DAB</c8_array></field>
+
+        <field name="selectable"><u8>1</u8></field>
+
+        <field name="label"><c8_array>DAB</c8_array></field>
+
+        <field name="streamable"><u8>0</u8></field>
+
+        <field name="modetype"><u8>0</u8></field>
+
+
+        </item>
+
+        <item key="5">
+
+        <field name="id"><c8_array>FM</c8_array></field>
+
+        <field name="selectable"><u8>1</u8></field>
+
+        <field name="label"><c8_array>FM</c8_array></field>
+
+        <field name="streamable"><u8>0</u8></field>
+
+        <field name="modetype"><u8>0</u8></field>
+
+
+        </item>
+
+        <item key="6">
+
+        <field name="id"><c8_array>Bluetooth</c8_array></field>
+
+        <field name="selectable"><u8>1</u8></field>
+
+        <field name="label"><c8_array>Bluetooth</c8_array></field>
+
+        <field name="streamable"><u8>0</u8></field>
+
+        <field name="modetype"><u8>0</u8></field>
+
+
+        </item>
+
+        <item key="7">
+
+        <field name="id"><c8_array>AUXIN</c8_array></field>
+
+        <field name="selectable"><u8>1</u8></field>
+
+        <field name="label"><c8_array>AUX in</c8_array></field>
+
+        <field name="streamable"><u8>0</u8></field>
+
+        <field name="modetype"><u8>0</u8></field>
+
+
+        </item>
+
+        <listend/>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '2194'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+- request:
+    body: <?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
+      s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:SetAVTransportURI
+      xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID><CurrentURI>http://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?player_id=player&amp;queue_id=queue&amp;queue_item_id=0a1b2c3d4e5f60718293a4b5c6d7e8f9&amp;session=0123456789abcdef&amp;format=mp3&amp;padding=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</CurrentURI><CurrentURIMetaData></CurrentURIMetaData></u:SetAVTransportURI></s:Body></s:Envelope>
+    headers:
+      Content-Type:
+      - text/xml; charset="utf-8"
+      SOAPACTION:
+      - '"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"'
+    method: POST
+    uri: http://192.168.1.183:8080/AVTransport/control
+  response:
+    body:
+      string: "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<s:Envelope s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"
+        xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:SetAVTransportURIResponse
+        xmlns:u=\"urn:schemas-upnp-org:service:AVTransport:1\"></u:SetAVTransportURIResponse></s:Body></s:Envelope>"
+    headers:
+      Connection:
+      - close
+      Content-Type:
+      - text/xml; charset="utf-8"
+      EXT:
+      - ''
+      Server:
+      - POSIX, UPnP/1.0, Intel MicroStack/1.0.2777
+      Transfer-Encoding:
+      - chunked
+    status:
+      code: 200
+      message: OK
+- request:
+    body: <?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
+      s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:Play
+      xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID><Speed>1</Speed></u:Play></s:Body></s:Envelope>
+    headers:
+      Content-Type:
+      - text/xml; charset="utf-8"
+      SOAPACTION:
+      - '"urn:schemas-upnp-org:service:AVTransport:1#Play"'
+    method: POST
+    uri: http://192.168.1.183:8080/AVTransport/control
+  response:
+    body:
+      string: "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<s:Envelope s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"
+        xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:PlayResponse
+        xmlns:u=\"urn:schemas-upnp-org:service:AVTransport:1\"></u:PlayResponse></s:Body></s:Envelope>"
+    headers:
+      Connection:
+      - close
+      Content-Type:
+      - text/xml; charset="utf-8"
+      EXT:
+      - ''
+      Server:
+      - POSIX, UPnP/1.0, Intel MicroStack/1.0.2777
+      Transfer-Encoding:
+      - chunked
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/GET/netRemote.play.status?pin=PIN
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        <value><u8>0</u8></value>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '82'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/GET/netRemote.play.status?pin=PIN
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        <value><u8>2</u8></value>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '82'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/GET/netRemote.play.info.name?pin=PIN
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        <value><c8_array>http://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?player_id</c8_array></value>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '157'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+- request:
+    body: <?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"
+      s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:Stop
+      xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID></u:Stop></s:Body></s:Envelope>
+    headers:
+      Content-Type:
+      - text/xml; charset="utf-8"
+      SOAPACTION:
+      - '"urn:schemas-upnp-org:service:AVTransport:1#Stop"'
+    method: POST
+    uri: http://192.168.1.183:8080/AVTransport/control
+  response:
+    body:
+      string: "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<s:Envelope s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"
+        xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:StopResponse
+        xmlns:u=\"urn:schemas-upnp-org:service:AVTransport:1\"></u:StopResponse></s:Body></s:Envelope>"
+    headers:
+      Connection:
+      - close
+      Content-Type:
+      - text/xml; charset="utf-8"
+      EXT:
+      - ''
+      Server:
+      - POSIX, UPnP/1.0, Intel MicroStack/1.0.2777
+      Transfer-Encoding:
+      - chunked
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/GET/netRemote.play.status?pin=PIN
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        <value><u8>0</u8></value>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '82'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/SET/netRemote.sys.mode?pin=PIN&value=0
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '56'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers: {}
+    method: GET
+    uri: http://192.168.1.183/fsapi/SET/netRemote.sys.power?pin=PIN&value=0
+  response:
+    body:
+      string: '<fsapiResponse>
+
+        <status>FS_OK</status>
+
+        </fsapiResponse>
+
+        '
+    headers:
+      Access-Control-Allow-Origin:
+      - '*'
+      Content-Length:
+      - '56'
+      Content-Type:
+      - text/xml
+    status:
+      code: 200
+      message: OK
+version: 1
